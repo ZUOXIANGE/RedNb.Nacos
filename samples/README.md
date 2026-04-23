@@ -12,9 +12,22 @@ This directory contains sample projects demonstrating how to use the RedNb.Nacos
 ## Prerequisites
 
 - .NET 8.0 or later
-- Nacos Server 2.x or 3.x running on `localhost:8848`
+- Nacos Server 2.x or 3.x running on `localhost:8848` (for direct run mode)
 
-### Quick Start with Nacos
+## Quick Start with Aspire (Recommended)
+
+Use AppHost to orchestrate Nacos and sample projects in one command:
+
+```bash
+dotnet run --project RedNb.Nacos.Sample.AppHost
+```
+
+AppHost will:
+- Start a Nacos `v3.1.1` container
+- Inject explicit `Nacos__*` environment variables into samples
+- Run WebAPI and Console samples without hardcoded dependency addresses
+
+## Quick Start with Docker Compose
 
 You can use Docker Compose to quickly start a Nacos server:
 

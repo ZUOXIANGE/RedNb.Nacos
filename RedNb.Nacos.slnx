@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/samples/">
+    <Project Path="samples/RedNb.Nacos.Sample.AppHost/RedNb.Nacos.Sample.AppHost.csproj" />
     <Project Path="samples/RedNb.Nacos.Sample.Console/RedNb.Nacos.Sample.Console.csproj" />
     <Project Path="samples/RedNb.Nacos.Sample.WebApi/RedNb.Nacos.Sample.WebApi.csproj" />
   </Folder>

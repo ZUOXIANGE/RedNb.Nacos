@@ -1,0 +1,16 @@
+<Project Sdk="Aspire.AppHost.Sdk/13.2.3">
+
+  <ItemGroup>
+    <ProjectReference Include="..\RedNb.Nacos.Sample.WebApi\RedNb.Nacos.Sample.WebApi.csproj" />
+    <ProjectReference Include="..\RedNb.Nacos.Sample.Console\RedNb.Nacos.Sample.Console.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>98929e67-c270-408c-9dae-1e9e94508157</UserSecretsId>
+  </PropertyGroup>
+
+</Project>

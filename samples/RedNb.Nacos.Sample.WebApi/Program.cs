@@ -6,25 +6,32 @@ using RedNb.Nacos.Core.Naming;
 using RedNb.Nacos.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
+var nacosServerAddresses = builder.Configuration["Nacos:ServerAddresses"] ?? "localhost:8848";
+var nacosUsername = builder.Configuration["Nacos:Username"] ?? "nacos";
+var nacosPassword = builder.Configuration["Nacos:Password"] ?? "nacos";
+var nacosNamespace = builder.Configuration["Nacos:Namespace"] ?? string.Empty;
+var nacosEnableGrpc = bool.TryParse(builder.Configuration["Nacos:EnableGrpc"], out var enableGrpc) && enableGrpc;
 
 // Add Nacos configuration as a source
 builder.Configuration.AddNacosConfiguration(source =>
 {
-    source.Options.ServerAddresses = "localhost:8848";
-    source.Options.Username = "nacos";
-    source.Options.Password = "nacos";
-    source.Options.Namespace = "";
-    source.ConfigItems.Add(new NacosConfigurationItem { DataId = "app-config", Group = "DEFAULT_GROUP" });
+    source.Options.ServerAddresses = nacosServerAddresses;
+    source.Options.Username = nacosUsername;
+    source.Options.Password = nacosPassword;
+    source.Options.Namespace = nacosNamespace;
+    source.Options.EnableGrpc = nacosEnableGrpc;
+    source.ConfigItems.Add(new NacosConfigurationItem { DataId = "app-config", Group = "DEFAULT_GROUP", Optional = true });
     source.ConfigItems.Add(new NacosConfigurationItem { DataId = "db-config", Group = "DEFAULT_GROUP", Optional = true });
 });
 
 // Add Nacos services using DI extensions
 builder.Services.AddNacos(options =>
 {
-    options.ServerAddresses = "localhost:8848";
-    options.Username = "nacos";
-    options.Password = "nacos";
-    options.Namespace = "";
+    options.ServerAddresses = nacosServerAddresses;
+    options.Username = nacosUsername;
+    options.Password = nacosPassword;
+    options.Namespace = nacosNamespace;
+    options.EnableGrpc = nacosEnableGrpc;
     options.DefaultTimeout = 5000;
 });
 
@@ -46,7 +53,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 

@@ -17,14 +17,20 @@ using var loggerFactory = LoggerFactory.Create(builder =>
 });
 
 // Configuration
+var defaultTimeout = int.TryParse(
+    Environment.GetEnvironmentVariable("Nacos__DefaultTimeout"),
+    out var parsedTimeout)
+    ? parsedTimeout
+    : 5000;
+
 var options = new NacosClientOptions
 {
-    ServerAddresses = "localhost:8848",
-    Username = "nacos",
-    Password = "nacos",
-    Namespace = "",
-    EnableGrpc = false,
-    DefaultTimeout = 5000
+    ServerAddresses = Environment.GetEnvironmentVariable("Nacos__ServerAddresses") ?? "localhost:8848",
+    Username = Environment.GetEnvironmentVariable("Nacos__Username") ?? "nacos",
+    Password = Environment.GetEnvironmentVariable("Nacos__Password") ?? "nacos",
+    Namespace = Environment.GetEnvironmentVariable("Nacos__Namespace") ?? string.Empty,
+    EnableGrpc = bool.TryParse(Environment.GetEnvironmentVariable("Nacos__EnableGrpc"), out var enableGrpc) && enableGrpc,
+    DefaultTimeout = defaultTimeout
 };
 
 Console.WriteLine($"Connecting to Nacos server at: {options.ServerAddresses}");
@@ -204,32 +210,39 @@ try
 
     // ===== Interactive Mode =====
     Console.WriteLine("--- Interactive Mode ---");
-    Console.WriteLine("Press Enter to update config, 'q' to quit...");
-
-    var updateCount = 0;
-    while (true)
+    if (Console.IsInputRedirected)
     {
-        var key = Console.ReadLine();
-        if (key?.ToLower() == "q")
-        {
-            break;
-        }
+        Console.WriteLine("Console input is redirected, skipping interactive mode.");
+    }
+    else
+    {
+        Console.WriteLine("Press Enter to update config, 'q' to quit...");
 
-        updateCount++;
-        var newContent = $$"""
+        var updateCount = 0;
+        while (true)
         {
-            "app": {
-                "name": "RedNb.Nacos.Sample",
-                "version": "1.0.{{updateCount}}",
-                "updateTime": "{{DateTime.Now:yyyy-MM-dd HH:mm:ss}}"
+            var key = Console.ReadLine();
+            if (key?.ToLower() == "q")
+            {
+                break;
             }
-        }
-        """;
 
-        Console.WriteLine($"Updating config (version 1.0.{updateCount})...");
-        await configService.PublishConfigAsync(dataId, group, newContent, ConfigType.Json);
-        Console.WriteLine("Config updated. Waiting for listener notification...");
-        Console.WriteLine();
+            updateCount++;
+            var newContent = $$"""
+            {
+                "app": {
+                    "name": "RedNb.Nacos.Sample",
+                    "version": "1.0.{{updateCount}}",
+                    "updateTime": "{{DateTime.Now:yyyy-MM-dd HH:mm:ss}}"
+                }
+            }
+            """;
+
+            Console.WriteLine($"Updating config (version 1.0.{updateCount})...");
+            await configService.PublishConfigAsync(dataId, group, newContent, ConfigType.Json);
+            Console.WriteLine("Config updated. Waiting for listener notification...");
+            Console.WriteLine();
+        }
     }
 
     // Cleanup
@@ -266,7 +279,10 @@ finally
 
 Console.WriteLine();
 Console.WriteLine("Sample completed. Press any key to exit...");
-Console.ReadKey();
+if (!Console.IsInputRedirected)
+{
+    Console.ReadKey();
+}
 
 // Config change listener implementation
 class DemoConfigListener : IConfigChangeListener
